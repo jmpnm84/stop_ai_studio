@@ -1,3 +1,5 @@
+export type AppMode = 'normal' | 'incoming';
+
 export interface ReferenceItem {
   ref: string;
   peca: string;
@@ -26,6 +28,12 @@ export const RESPONSAVEIS: string[] = [
   'SQF - David Valente',
   'SQF - Paulo Ferreira / Helder Silva',
 ];
+
+export const RESPONSAVEIS_INCOMING: string[] = [
+  'SQF - Ricardo Almeida / Ricardo Júnior',
+];
+
+export const DEFAULT_INCOMING_MOTIVO = 'Incoming Preventivo';
 
 export function formatTodayPt(): string {
   const hoje = new Date();

@@ -1,9 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import trigoLogo from '../assets/trigo-logo.jpg';
-import { RESPONSAVEIS, type ReferenceItem, type StopLabelData } from '../types.ts';
+import {
+  RESPONSAVEIS,
+  RESPONSAVEIS_INCOMING,
+  type AppMode,
+  type ReferenceItem,
+  type StopLabelData,
+} from '../types.ts';
 
 interface StopLabelCardProps {
   id: 'bloco1' | 'bloco2';
+  mode?: AppMode;
   data: StopLabelData;
   motivoFontSize: number;
   references: ReferenceItem[];
@@ -14,6 +21,7 @@ interface StopLabelCardProps {
 
 export const StopLabelCard: React.FC<StopLabelCardProps> = ({
   id,
+  mode = 'normal',
   data,
   motivoFontSize,
   references,
@@ -21,6 +29,8 @@ export const StopLabelCard: React.FC<StopLabelCardProps> = ({
   onChange,
   onMotivoFontSizeChange,
 }) => {
+  const isIncoming = mode === 'incoming';
+  const responsaveisList = isIncoming ? RESPONSAVEIS_INCOMING : RESPONSAVEIS;
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const autocompleteRef = useRef<HTMLDivElement>(null);
@@ -57,6 +67,11 @@ export const StopLabelCard: React.FC<StopLabelCardProps> = ({
     return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, []);
 
+  useEffect(() => {
+    setDropdownOpen(false);
+    setActiveIndex(-1);
+  }, [mode]);
+
   // Dynamically fit Motivo font size (24px down to 10px) matching the original STOP behavior
   useEffect(() => {
     if (!interactive || !motivoRef.current || !onMotivoFontSizeChange) return;
@@ -70,7 +85,7 @@ export const StopLabelCard: React.FC<StopLabelCardProps> = ({
     if (size !== motivoFontSize) {
       onMotivoFontSizeChange(size);
     }
-  }, [data.motivo, interactive, motivoFontSize, onMotivoFontSizeChange]);
+  }, [data.motivo, mode, interactive, motivoFontSize, onMotivoFontSizeChange]);
 
   const handleSelectSuggestion = (item: ReferenceItem) => {
     onChange?.({ ref: item.ref, pecas: item.peca });
@@ -134,7 +149,7 @@ export const StopLabelCard: React.FC<StopLabelCardProps> = ({
           htmlFor={`ref_${suffix}`}
           className="text-[18px] font-bold text-black mr-[8px] whitespace-nowrap pb-[2px]"
         >
-          Ref.:
+          {isIncoming ? 'Referência:' : 'Ref.:'}
         </label>
         <div ref={autocompleteRef} className="flex-1 relative">
           <input
@@ -196,7 +211,7 @@ export const StopLabelCard: React.FC<StopLabelCardProps> = ({
           htmlFor={`pecas_${suffix}`}
           className="text-[18px] font-bold text-black mr-[8px] whitespace-nowrap pb-[2px]"
         >
-          Peças:
+          {isIncoming ? 'Denominação:' : 'Peças:'}
         </label>
         <input
           id={`pecas_${suffix}`}
@@ -228,7 +243,7 @@ export const StopLabelCard: React.FC<StopLabelCardProps> = ({
           htmlFor={`data_${suffix}`}
           className="text-[18px] font-bold text-black ml-[20px] mr-[8px] whitespace-nowrap pb-[2px]"
         >
-          Data:
+          {isIncoming ? 'Data de receção:' : 'Data:'}
         </label>
         <input
           id={`data_${suffix}`}
@@ -246,7 +261,7 @@ export const StopLabelCard: React.FC<StopLabelCardProps> = ({
           htmlFor={`responsavel_${suffix}`}
           className="text-[18px] font-bold text-black mr-[8px] whitespace-nowrap pb-[2px]"
         >
-          Resp.:
+          {isIncoming ? 'Responsável:' : 'Resp.:'}
         </label>
         <select
           id={`responsavel_${suffix}`}
@@ -260,7 +275,7 @@ export const StopLabelCard: React.FC<StopLabelCardProps> = ({
           }`}
         >
           <option value="">Selecionar Responsável</option>
-          {RESPONSAVEIS.map((resp) => (
+          {responsaveisList.map((resp) => (
             <option key={resp} value={resp}>
               {resp}
             </option>
@@ -279,11 +294,18 @@ export const StopLabelCard: React.FC<StopLabelCardProps> = ({
         <textarea
           ref={motivoRef}
           id={`motivo_${suffix}`}
-          value={data.motivo}
-          readOnly={!interactive}
-          onChange={(e) => onChange?.({ motivo: e.target.value })}
+          value={isIncoming ? 'Incoming Preventivo' : data.motivo}
+          readOnly={!interactive || isIncoming}
+          aria-readonly={isIncoming ? true : undefined}
+          onChange={
+            isIncoming
+              ? undefined
+              : (e) => onChange?.({ motivo: e.target.value })
+          }
           style={{ fontSize: `${motivoFontSize}px` }}
-          className="w-full border-0 border-b-2 border-black font-bold resize-none outline-none bg-transparent text-center h-[45px] text-black leading-tight"
+          className={`w-full border-0 border-b-2 border-black font-bold resize-none outline-none bg-transparent text-center h-[45px] text-black leading-tight ${
+            isIncoming ? 'cursor-default select-none' : ''
+          }`}
         />
       </div>
 

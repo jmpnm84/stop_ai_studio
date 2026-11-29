@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   AlertTriangle,
   ArrowDownToLine,
+  ArrowLeft,
+  ArrowRightLeft,
   Columns2,
   Eraser,
   Printer,
@@ -12,10 +14,13 @@ import {
 import { DatabaseModal } from './components/DatabaseModal.tsx';
 import { SettingsModal } from './components/SettingsModal.tsx';
 import { StopLabelCard } from './components/StopLabelCard.tsx';
+import seedIncomingReferencesData from './data/referencias-incoming.json';
 import seedReferencesData from './data/referencias.json';
 import { useAppUpdate } from './hooks/useAppUpdate.ts';
 import {
+  DEFAULT_INCOMING_MOTIVO,
   formatTodayPt,
+  type AppMode,
   type ReferenceItem,
   type StopLabelData,
 } from './types.ts';
@@ -28,36 +33,70 @@ const SEED_REFERENCES: ReferenceItem[] = Array.isArray(seedReferencesData)
   ? (seedReferencesData as ReferenceItem[])
   : [];
 
+const SEED_INCOMING_REFERENCES: ReferenceItem[] = Array.isArray(
+  seedIncomingReferencesData
+)
+  ? (seedIncomingReferencesData as ReferenceItem[])
+  : [];
+
 interface ToastMessage {
   id: number;
   text: string;
   tone: 'success' | 'error' | 'info';
 }
 
-function createInitialLabel(): StopLabelData {
+function createInitialLabel(mode: AppMode = 'normal'): StopLabelData {
   return {
     ref: '',
     pecas: '',
     quantidade: '',
     data: formatTodayPt(),
     responsavel: '',
-    motivo: '',
+    motivo: mode === 'incoming' ? DEFAULT_INCOMING_MOTIVO : '',
     observacoes: '',
   };
 }
 
 export default function App() {
-  const [labelData, setLabelData] = useState<StopLabelData>(createInitialLabel);
+  const [appMode, setAppMode] = useState<AppMode>('normal');
+  const isIncoming = appMode === 'incoming';
+
+  // Normal STOP card state
+  const [labelData, setLabelData] = useState<StopLabelData>(() =>
+    createInitialLabel('normal')
+  );
   const [motivoFontSize, setMotivoFontSize] = useState<number>(24);
-  const [labelData2, setLabelData2] = useState<StopLabelData>(createInitialLabel);
+  const [labelData2, setLabelData2] = useState<StopLabelData>(() =>
+    createInitialLabel('normal')
+  );
   const [motivoFontSize2, setMotivoFontSize2] = useState<number>(24);
+
+  // Incoming STOP card state (kept separate from Normal mode)
+  const [incomingLabelData, setIncomingLabelData] = useState<StopLabelData>(
+    () => createInitialLabel('incoming')
+  );
+  const [incomingMotivoFontSize, setIncomingMotivoFontSize] =
+    useState<number>(24);
+  const [incomingLabelData2, setIncomingLabelData2] = useState<StopLabelData>(
+    () => createInitialLabel('incoming')
+  );
+  const [incomingMotivoFontSize2, setIncomingMotivoFontSize2] =
+    useState<number>(24);
+
   const [differentCards, setDifferentCards] = useState<boolean>(false);
   const [activeCard, setActiveCard] = useState<1 | 2>(1);
   const [previewDual, setPreviewDual] = useState<boolean>(false);
 
+  // Two completely separate databases: Normal vs Incoming
   const [references, setReferences] = useState<ReferenceItem[]>([]);
+  const [incomingReferences, setIncomingReferences] = useState<ReferenceItem[]>(
+    []
+  );
   const [loadingRefs, setLoadingRefs] = useState<boolean>(true);
+  const [loadingIncomingRefs, setLoadingIncomingRefs] =
+    useState<boolean>(true);
   const [backendAvailable, setBackendAvailable] = useState<boolean>(false);
+
   const [dbOpen, setDbOpen] = useState<boolean>(false);
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
   const [isOnline, setIsOnline] = useState<boolean>(
@@ -77,9 +116,17 @@ export default function App() {
     []
   );
 
-  const loadReferences = useCallback(async () => {
+  const loadReferencesForMode = useCallback(async (mode: AppMode) => {
+    const endpoint =
+      mode === 'incoming' ? '/api/incoming-references' : '/api/references';
+    const seed =
+      mode === 'incoming' ? SEED_INCOMING_REFERENCES : SEED_REFERENCES;
+    const setList = mode === 'incoming' ? setIncomingReferences : setReferences;
+    const setLoading =
+      mode === 'incoming' ? setLoadingIncomingRefs : setLoadingRefs;
+
     try {
-      const res = await fetch('/api/references', { cache: 'no-store' });
+      const res = await fetch(endpoint, { cache: 'no-store' });
       const contentType = res.headers.get('content-type') || '';
       if (!res.ok || !contentType.includes('application/json')) {
         throw new Error(`HTTP ${res.status}`);
@@ -89,20 +136,31 @@ export default function App() {
         ? payload.items
         : [];
       setBackendAvailable(true);
-      setReferences(items);
-      await replaceCachedRefs(items);
+      setList(items);
+      await replaceCachedRefs(items, mode);
     } catch {
       setBackendAvailable(false);
-      const localItems = await loadOrSeedStaticRefs(SEED_REFERENCES);
-      setReferences(localItems);
+      const localItems = await loadOrSeedStaticRefs(seed, mode);
+      setList(localItems);
     } finally {
-      setLoadingRefs(false);
+      setLoading(false);
     }
   }, []);
 
+  const loadAllReferences = useCallback(async () => {
+    await Promise.all([
+      loadReferencesForMode('normal'),
+      loadReferencesForMode('incoming'),
+    ]);
+  }, [loadReferencesForMode]);
+
   useEffect(() => {
-    void loadReferences();
-  }, [loadReferences]);
+    void loadAllReferences();
+  }, [loadAllReferences]);
+
+  useEffect(() => {
+    document.title = isIncoming ? 'Trigo - STOP Incoming' : 'Trigo - STOP';
+  }, [isIncoming]);
 
   useEffect(() => {
     const goOnline = () => setIsOnline(true);
@@ -123,7 +181,23 @@ export default function App() {
     checkForUpdates,
     installUpdate,
     dismissUpdate,
-  } = useAppUpdate(loadReferences);
+  } = useAppUpdate(loadAllReferences);
+
+  const currentReferences = isIncoming ? incomingReferences : references;
+  const currentLoadingRefs = isIncoming ? loadingIncomingRefs : loadingRefs;
+  const currentLabel1 = isIncoming ? incomingLabelData : labelData;
+  const currentLabel2 = isIncoming ? incomingLabelData2 : labelData2;
+  const currentMotivoFontSize1 = isIncoming
+    ? incomingMotivoFontSize
+    : motivoFontSize;
+  const currentMotivoFontSize2 = isIncoming
+    ? incomingMotivoFontSize2
+    : motivoFontSize2;
+
+  const handleToggleMode = () => {
+    setAppMode((prev) => (prev === 'normal' ? 'incoming' : 'normal'));
+    setActiveCard(1);
+  };
 
   const handleUpdateButtonClick = async () => {
     if (updateAvailable) {
@@ -150,20 +224,70 @@ export default function App() {
     }
   };
 
-  const handleLabelChange = useCallback((patch: Partial<StopLabelData>) => {
-    setLabelData((prev) => ({ ...prev, ...patch }));
-  }, []);
+  const handleLabel1Change = useCallback(
+    (patch: Partial<StopLabelData>) => {
+      if (isIncoming) {
+        setIncomingLabelData((prev) => ({ ...prev, ...patch }));
+      } else {
+        setLabelData((prev) => ({ ...prev, ...patch }));
+      }
+    },
+    [isIncoming]
+  );
 
-  const handleLabel2Change = useCallback((patch: Partial<StopLabelData>) => {
-    setLabelData2((prev) => ({ ...prev, ...patch }));
-  }, []);
+  const handleLabel2Change = useCallback(
+    (patch: Partial<StopLabelData>) => {
+      if (isIncoming) {
+        setIncomingLabelData2((prev) => ({ ...prev, ...patch }));
+      } else {
+        setLabelData2((prev) => ({ ...prev, ...patch }));
+      }
+    },
+    [isIncoming]
+  );
+
+  const handleMotivoFontSize1Change = useCallback(
+    (size: number) => {
+      if (isIncoming) {
+        setIncomingMotivoFontSize(size);
+      } else {
+        setMotivoFontSize(size);
+      }
+    },
+    [isIncoming]
+  );
+
+  const handleMotivoFontSize2Change = useCallback(
+    (size: number) => {
+      if (isIncoming) {
+        setIncomingMotivoFontSize2(size);
+      } else {
+        setMotivoFontSize2(size);
+      }
+    },
+    [isIncoming]
+  );
 
   const handleClearForm = () => {
-    setLabelData(createInitialLabel());
-    setMotivoFontSize(24);
-    setLabelData2(createInitialLabel());
-    setMotivoFontSize2(24);
+    if (isIncoming) {
+      setIncomingLabelData(createInitialLabel('incoming'));
+      setIncomingMotivoFontSize(24);
+      setIncomingLabelData2(createInitialLabel('incoming'));
+      setIncomingMotivoFontSize2(24);
+    } else {
+      setLabelData(createInitialLabel('normal'));
+      setMotivoFontSize(24);
+      setLabelData2(createInitialLabel('normal'));
+      setMotivoFontSize2(24);
+    }
   };
+
+  const activeApiBase = isIncoming
+    ? '/api/incoming-references'
+    : '/api/references';
+  const setActiveReferences = isIncoming
+    ? setIncomingReferences
+    : setReferences;
 
   const handleAddReference = async (
     item: ReferenceItem
@@ -175,7 +299,7 @@ export default function App() {
     }
 
     if (!backendAvailable) {
-      const exists = references.some(
+      const exists = currentReferences.some(
         (entry) => entry.ref.toLowerCase() === trimmedRef.toLowerCase()
       );
       if (exists) {
@@ -185,15 +309,15 @@ export default function App() {
         };
       }
       const created: ReferenceItem = { ref: trimmedRef, peca: trimmedPeca };
-      const next = [created, ...references];
-      setReferences(next);
-      await replaceCachedRefs(next);
+      const next = [created, ...currentReferences];
+      setActiveReferences(next);
+      await replaceCachedRefs(next, appMode);
       showToast(`Referência ${created.ref} adicionada.`, 'success');
       return { ok: true };
     }
 
     try {
-      const res = await fetch('/api/references', {
+      const res = await fetch(activeApiBase, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ref: trimmedRef, peca: trimmedPeca }),
@@ -202,9 +326,9 @@ export default function App() {
       if (!res.ok) {
         return { ok: false, error: payload?.error || 'Erro ao adicionar.' };
       }
-      const next = [payload.item as ReferenceItem, ...references];
-      setReferences(next);
-      await replaceCachedRefs(next);
+      const next = [payload.item as ReferenceItem, ...currentReferences];
+      setActiveReferences(next);
+      await replaceCachedRefs(next, appMode);
       showToast(`Referência ${trimmedRef} adicionada.`, 'success');
       return { ok: true };
     } catch {
@@ -223,7 +347,7 @@ export default function App() {
     }
 
     if (!backendAvailable) {
-      const collision = references.some(
+      const collision = currentReferences.some(
         (entry) =>
           entry.ref.toLowerCase() !== originalRef.toLowerCase() &&
           entry.ref.toLowerCase() === nextRef.toLowerCase()
@@ -234,20 +358,20 @@ export default function App() {
           error: `Já existe outra entrada com a referência "${nextRef}".`,
         };
       }
-      const next = references.map((entry) =>
+      const next = currentReferences.map((entry) =>
         entry.ref.toLowerCase() === originalRef.toLowerCase()
           ? { ref: nextRef, peca: nextPeca }
           : entry
       );
-      setReferences(next);
-      await replaceCachedRefs(next);
+      setActiveReferences(next);
+      await replaceCachedRefs(next, appMode);
       showToast(`Referência ${nextRef} atualizada.`, 'success');
       return { ok: true };
     }
 
     try {
       const res = await fetch(
-        `/api/references/${encodeURIComponent(originalRef)}`,
+        `${activeApiBase}/${encodeURIComponent(originalRef)}`,
         {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
@@ -258,13 +382,13 @@ export default function App() {
       if (!res.ok) {
         return { ok: false, error: payload?.error || 'Erro ao atualizar.' };
       }
-      const next = references.map((entry) =>
+      const next = currentReferences.map((entry) =>
         entry.ref.toLowerCase() === originalRef.toLowerCase()
           ? (payload.item as ReferenceItem)
           : entry
       );
-      setReferences(next);
-      await replaceCachedRefs(next);
+      setActiveReferences(next);
+      await replaceCachedRefs(next, appMode);
       showToast(`Referência ${nextRef} atualizada.`, 'success');
       return { ok: true };
     } catch {
@@ -276,17 +400,17 @@ export default function App() {
     ref: string
   ): Promise<{ ok: boolean; error?: string }> => {
     if (!backendAvailable) {
-      const next = references.filter(
+      const next = currentReferences.filter(
         (entry) => entry.ref.toLowerCase() !== ref.toLowerCase()
       );
-      setReferences(next);
-      await replaceCachedRefs(next);
+      setActiveReferences(next);
+      await replaceCachedRefs(next, appMode);
       showToast(`Referência ${ref} removida.`, 'info');
       return { ok: true };
     }
 
     try {
-      const res = await fetch(`/api/references/${encodeURIComponent(ref)}`, {
+      const res = await fetch(`${activeApiBase}/${encodeURIComponent(ref)}`, {
         method: 'DELETE',
       });
       const payload = await res.json();
@@ -294,11 +418,11 @@ export default function App() {
         showToast(payload?.error || 'Erro ao remover referência.', 'error');
         return { ok: false, error: payload?.error };
       }
-      const next = references.filter(
+      const next = currentReferences.filter(
         (entry) => entry.ref.toLowerCase() !== ref.toLowerCase()
       );
-      setReferences(next);
-      await replaceCachedRefs(next);
+      setActiveReferences(next);
+      await replaceCachedRefs(next, appMode);
       showToast(`Referência ${ref} removida.`, 'info');
       return { ok: true };
     } catch {
@@ -309,21 +433,13 @@ export default function App() {
 
   const handleApplyToLabel = (item: ReferenceItem) => {
     if (differentCards && activeCard === 2) {
-      setLabelData2((prev) => ({
-        ...prev,
-        ref: item.ref,
-        pecas: item.peca,
-      }));
+      handleLabel2Change({ ref: item.ref, pecas: item.peca });
       setDbOpen(false);
       showToast(`Referência ${item.ref} aplicada ao Cartão 2.`, 'success');
       return;
     }
 
-    setLabelData((prev) => ({
-      ...prev,
-      ref: item.ref,
-      pecas: item.peca,
-    }));
+    handleLabel1Change({ ref: item.ref, pecas: item.peca });
     setDbOpen(false);
     showToast(
       differentCards
@@ -337,11 +453,11 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-[#f3f4f6] text-slate-900 print:bg-white">
       {/* Top Bar (hidden on print) */}
       <header className="no-print bg-white border-b border-slate-200 px-3 py-3">
-        <div className="w-full max-w-[14cm] mx-auto grid grid-cols-2 gap-3">
+        <div className="w-full max-w-[14cm] mx-auto grid grid-cols-3 gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={handleClearForm}
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-bold text-white bg-[#d61c1c] hover:bg-[#b91616] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+            className="w-full inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2.5 text-xs sm:text-sm font-bold text-white bg-[#d61c1c] hover:bg-[#b91616] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
           >
             <Eraser className="w-4 h-4 shrink-0" />
             <span>Limpar</span>
@@ -349,8 +465,30 @@ export default function App() {
 
           <button
             type="button"
+            onClick={handleToggleMode}
+            title={
+              isIncoming
+                ? 'Voltar à aplicação STOP normal'
+                : 'Entrar em modo STOP Incoming'
+            }
+            className={`w-full inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2.5 text-xs sm:text-sm font-bold rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${
+              isIncoming
+                ? 'bg-[#ffdc00] text-black border-amber-500 hover:bg-[#f2d000]'
+                : 'bg-[#034263] text-white border-[#034263] hover:bg-[#02334d]'
+            }`}
+          >
+            {isIncoming ? (
+              <ArrowLeft className="w-4 h-4 shrink-0" />
+            ) : (
+              <ArrowRightLeft className="w-4 h-4 shrink-0" />
+            )}
+            <span>{isIncoming ? 'Modo Normal' : 'Incoming'}</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setSettingsOpen(true)}
-            className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-bold rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${
+            className={`w-full inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2.5 text-xs sm:text-sm font-bold rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${
               updateAvailable
                 ? 'bg-[#ffdc00] text-black border-amber-500 hover:bg-[#f2d000]'
                 : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-50'
@@ -428,6 +566,16 @@ export default function App() {
             >
               <X className="w-4 h-4" />
             </button>
+          </div>
+        )}
+
+        {/* Active Incoming Mode Indicator */}
+        {isIncoming && (
+          <div className="no-print mb-3 w-full max-w-[14cm] mx-auto px-4 py-2 rounded-lg bg-[#034263] text-white flex items-center justify-between gap-2 text-xs font-semibold">
+            <span>STOP Incoming</span>
+            <span className="font-mono-tabular text-sky-100">
+              Base Incoming ({incomingReferences.length.toLocaleString('pt-PT')})
+            </span>
           </div>
         )}
 
@@ -516,12 +664,13 @@ export default function App() {
             )}
             <StopLabelCard
               id="bloco1"
-              data={labelData}
-              motivoFontSize={motivoFontSize}
-              references={references}
+              mode={appMode}
+              data={currentLabel1}
+              motivoFontSize={currentMotivoFontSize1}
+              references={currentReferences}
               interactive
-              onChange={handleLabelChange}
-              onMotivoFontSizeChange={setMotivoFontSize}
+              onChange={handleLabel1Change}
+              onMotivoFontSizeChange={handleMotivoFontSize1Change}
             />
           </div>
 
@@ -552,13 +701,18 @@ export default function App() {
             )}
             <StopLabelCard
               id="bloco2"
-              data={differentCards ? labelData2 : labelData}
-              motivoFontSize={differentCards ? motivoFontSize2 : motivoFontSize}
-              references={references}
+              mode={appMode}
+              data={differentCards ? currentLabel2 : currentLabel1}
+              motivoFontSize={
+                differentCards
+                  ? currentMotivoFontSize2
+                  : currentMotivoFontSize1
+              }
+              references={currentReferences}
               interactive={differentCards}
               onChange={differentCards ? handleLabel2Change : undefined}
               onMotivoFontSizeChange={
-                differentCards ? setMotivoFontSize2 : undefined
+                differentCards ? handleMotivoFontSize2Change : undefined
               }
             />
           </div>
@@ -607,7 +761,8 @@ export default function App() {
       {/* Settings Modal */}
       <SettingsModal
         open={settingsOpen}
-        referencesCount={references.length}
+        mode={appMode}
+        referencesCount={currentReferences.length}
         currentVersion={currentVersion}
         updateAvailable={updateAvailable}
         checkingUpdate={checkingUpdate}
@@ -620,8 +775,9 @@ export default function App() {
       {/* Database Management Modal */}
       <DatabaseModal
         open={dbOpen}
-        references={references}
-        loading={loadingRefs}
+        mode={appMode}
+        references={currentReferences}
+        loading={currentLoadingRefs}
         onClose={() => setDbOpen(false)}
         onAdd={handleAddReference}
         onUpdate={handleUpdateReference}

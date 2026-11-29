@@ -1,9 +1,19 @@
-import type { ReferenceItem } from '../types.ts';
+import type { AppMode, ReferenceItem } from '../types.ts';
 
 const DB_NAME = 'TrigoStopDB';
-const STORE_NAME = 'referencias';
-const DB_VERSION = 1;
-const SEEDED_FLAG_KEY = 'trigo_stop_db_seeded_v1';
+const NORMAL_STORE = 'referencias';
+const INCOMING_STORE = 'referencias_incoming';
+const DB_VERSION = 2;
+
+function getStoreName(mode: AppMode): string {
+  return mode === 'incoming' ? INCOMING_STORE : NORMAL_STORE;
+}
+
+function getSeededFlagKey(mode: AppMode): string {
+  return mode === 'incoming'
+    ? 'trigo_stop_incoming_db_seeded_v1'
+    : 'trigo_stop_db_seeded_v1';
+}
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -14,8 +24,11 @@ function openDb(): Promise<IDBDatabase> {
     const request = indexedDB.open(DB_NAME, DB_VERSION);
     request.onupgradeneeded = () => {
       const db = request.result;
-      if (!db.objectStoreNames.contains(STORE_NAME)) {
-        db.createObjectStore(STORE_NAME, { keyPath: 'ref' });
+      if (!db.objectStoreNames.contains(NORMAL_STORE)) {
+        db.createObjectStore(NORMAL_STORE, { keyPath: 'ref' });
+      }
+      if (!db.objectStoreNames.contains(INCOMING_STORE)) {
+        db.createObjectStore(INCOMING_STORE, { keyPath: 'ref' });
       }
     };
     request.onsuccess = () => resolve(request.result);
@@ -24,12 +37,15 @@ function openDb(): Promise<IDBDatabase> {
   });
 }
 
-export async function getAllCachedRefs(): Promise<ReferenceItem[]> {
+export async function getAllCachedRefs(
+  mode: AppMode = 'normal'
+): Promise<ReferenceItem[]> {
+  const storeName = getStoreName(mode);
   try {
     const db = await openDb();
     return await new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readonly');
-      const store = tx.objectStore(STORE_NAME);
+      const tx = db.transaction(storeName, 'readonly');
+      const store = tx.objectStore(storeName);
       const req = store.getAll();
       req.onsuccess = () =>
         resolve(Array.isArray(req.result) ? req.result : []);
@@ -40,12 +56,17 @@ export async function getAllCachedRefs(): Promise<ReferenceItem[]> {
   }
 }
 
-export async function replaceCachedRefs(items: ReferenceItem[]): Promise<void> {
+export async function replaceCachedRefs(
+  items: ReferenceItem[],
+  mode: AppMode = 'normal'
+): Promise<void> {
+  const storeName = getStoreName(mode);
+  const flagKey = getSeededFlagKey(mode);
   try {
     const db = await openDb();
     await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      const store = tx.objectStore(STORE_NAME);
+      const tx = db.transaction(storeName, 'readwrite');
+      const store = tx.objectStore(storeName);
       store.clear();
       for (const item of items) {
         if (item.ref) {
@@ -57,7 +78,7 @@ export async function replaceCachedRefs(items: ReferenceItem[]): Promise<void> {
       }
       tx.oncomplete = () => {
         try {
-          localStorage.setItem(SEEDED_FLAG_KEY, '1');
+          localStorage.setItem(flagKey, '1');
         } catch {
           // ignore storage quota
         }
@@ -71,12 +92,14 @@ export async function replaceCachedRefs(items: ReferenceItem[]): Promise<void> {
 }
 
 export async function loadOrSeedStaticRefs(
-  seedItems: ReferenceItem[]
+  seedItems: ReferenceItem[],
+  mode: AppMode = 'normal'
 ): Promise<ReferenceItem[]> {
-  const cached = await getAllCachedRefs();
+  const cached = await getAllCachedRefs(mode);
+  const flagKey = getSeededFlagKey(mode);
   let alreadySeeded = false;
   try {
-    alreadySeeded = localStorage.getItem(SEEDED_FLAG_KEY) === '1';
+    alreadySeeded = localStorage.getItem(flagKey) === '1';
   } catch {
     alreadySeeded = false;
   }
@@ -92,6 +115,6 @@ export async function loadOrSeedStaticRefs(
     }))
     .filter((item) => item.ref.length > 0);
 
-  await replaceCachedRefs(normalized);
+  await replaceCachedRefs(normalized, mode);
   return normalized;
 }

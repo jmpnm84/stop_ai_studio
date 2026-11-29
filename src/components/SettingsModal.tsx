@@ -10,9 +10,11 @@ import {
   X,
 } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall.ts';
+import type { AppMode } from '../types.ts';
 
 interface SettingsModalProps {
   open: boolean;
+  mode?: AppMode;
   referencesCount: number;
   currentVersion: string;
   updateAvailable: boolean;
@@ -25,6 +27,7 @@ interface SettingsModalProps {
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   open,
+  mode = 'normal',
   referencesCount,
   currentVersion,
   updateAvailable,
@@ -34,6 +37,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onOpenDatabase,
   onCheckOrInstallUpdate,
 }) => {
+  const isIncoming = mode === 'incoming';
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showInstallGuide, setShowInstallGuide] = useState(false);
   const [installingApp, setInstallingApp] = useState(false);
@@ -121,7 +125,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
               <div className="min-w-0">
                 <div className="text-sm font-semibold text-slate-900">
-                  Base de Dados
+                  {isIncoming ? 'Base de Dados · Incoming' : 'Base de Dados'}
                 </div>
                 <div className="text-xs text-slate-500 mt-0.5 font-mono-tabular">
                   {referencesCount.toLocaleString('pt-PT')} referências · Adicionar, editar ou remover

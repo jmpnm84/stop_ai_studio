@@ -9,11 +9,22 @@ const __dirname = path.dirname(__filename);
 
 const DATA_DIR = path.resolve(__dirname, 'data');
 const REFS_FILE = path.join(DATA_DIR, 'referencias.json');
+const INCOMING_REFS_FILE = path.join(DATA_DIR, 'referencias-incoming.json');
 const PKG_FILE = path.resolve(__dirname, 'package.json');
+const MAX_REF_LENGTH = 200;
+const MAX_PECA_LENGTH = 500;
 
 interface ReferenceRecord {
   ref: string;
   peca: string;
+}
+
+function safeDecodeParam(value: string): string | null {
+  try {
+    return decodeURIComponent(value).trim();
+  } catch {
+    return null;
+  }
 }
 
 function getBuildFingerprint(): { version: string; buildHash: string } {
@@ -60,12 +71,15 @@ function ensureDataFiles(): void {
   if (!fs.existsSync(REFS_FILE)) {
     fs.writeFileSync(REFS_FILE, '[]', 'utf8');
   }
+  if (!fs.existsSync(INCOMING_REFS_FILE)) {
+    fs.writeFileSync(INCOMING_REFS_FILE, '[]', 'utf8');
+  }
 }
 
-function readReferences(): ReferenceRecord[] {
+function readReferencesFrom(filePath: string): ReferenceRecord[] {
   ensureDataFiles();
   try {
-    const raw = fs.readFileSync(REFS_FILE, 'utf8');
+    const raw = fs.readFileSync(filePath, 'utf8');
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
     return parsed
@@ -79,11 +93,143 @@ function readReferences(): ReferenceRecord[] {
   }
 }
 
-function writeReferences(items: ReferenceRecord[]): void {
+function writeReferencesTo(filePath: string, items: ReferenceRecord[]): void {
   ensureDataFiles();
-  const tmpPath = `${REFS_FILE}.tmp`;
+  const tmpPath = `${filePath}.tmp`;
   fs.writeFileSync(tmpPath, JSON.stringify(items, null, 2), 'utf8');
-  fs.renameSync(tmpPath, REFS_FILE);
+  fs.renameSync(tmpPath, filePath);
+}
+
+function registerReferenceRoutes(
+  app: express.Express,
+  basePath: string,
+  filePath: string
+): void {
+  app.get(basePath, (_req, res) => {
+    const items = readReferencesFrom(filePath);
+    res.json({
+      items,
+      total: items.length,
+    });
+  });
+
+  app.post(basePath, (req, res) => {
+    if (
+      typeof req.body?.ref !== 'string' ||
+      (req.body?.peca !== undefined && typeof req.body?.peca !== 'string')
+    ) {
+      res.status(400).json({ error: 'Formato de dados inválido.' });
+      return;
+    }
+
+    const ref = req.body.ref.trim();
+    const peca = String(req.body.peca ?? '').trim();
+
+    if (!ref) {
+      res.status(400).json({ error: 'O campo Referência é obrigatório.' });
+      return;
+    }
+    if (ref.length > MAX_REF_LENGTH || peca.length > MAX_PECA_LENGTH) {
+      res.status(400).json({ error: 'Texto demasiado longo para guardar.' });
+      return;
+    }
+
+    const items = readReferencesFrom(filePath);
+    const existingIndex = items.findIndex(
+      (item) => item.ref.toLowerCase() === ref.toLowerCase()
+    );
+
+    if (existingIndex !== -1) {
+      res.status(409).json({
+        error: `A referência "${items[existingIndex].ref}" já existe na base de dados.`,
+      });
+      return;
+    }
+
+    const created: ReferenceRecord = { ref, peca };
+    const updatedItems = [created, ...items];
+    writeReferencesTo(filePath, updatedItems);
+
+    res.status(201).json({ item: created, total: updatedItems.length });
+  });
+
+  app.put(`${basePath}/:originalRef`, (req, res) => {
+    const originalRef = safeDecodeParam(req.params.originalRef);
+    if (!originalRef) {
+      res.status(400).json({ error: 'Parâmetro de referência inválido.' });
+      return;
+    }
+
+    if (
+      typeof req.body?.ref !== 'string' ||
+      (req.body?.peca !== undefined && typeof req.body?.peca !== 'string')
+    ) {
+      res.status(400).json({ error: 'Formato de dados inválido.' });
+      return;
+    }
+
+    const nextRef = req.body.ref.trim();
+    const nextPeca = String(req.body.peca ?? '').trim();
+
+    if (!nextRef) {
+      res.status(400).json({ error: 'O campo Referência não pode ficar vazio.' });
+      return;
+    }
+    if (nextRef.length > MAX_REF_LENGTH || nextPeca.length > MAX_PECA_LENGTH) {
+      res.status(400).json({ error: 'Texto demasiado longo para guardar.' });
+      return;
+    }
+
+    const items = readReferencesFrom(filePath);
+    const targetIndex = items.findIndex(
+      (item) => item.ref.toLowerCase() === originalRef.toLowerCase()
+    );
+
+    if (targetIndex === -1) {
+      res.status(404).json({ error: 'Referência não encontrada.' });
+      return;
+    }
+
+    if (nextRef.toLowerCase() !== originalRef.toLowerCase()) {
+      const collision = items.some(
+        (item, idx) =>
+          idx !== targetIndex && item.ref.toLowerCase() === nextRef.toLowerCase()
+      );
+      if (collision) {
+        res.status(409).json({
+          error: `Já existe outra entrada com a referência "${nextRef}".`,
+        });
+        return;
+      }
+    }
+
+    const updatedItem: ReferenceRecord = { ref: nextRef, peca: nextPeca };
+    items[targetIndex] = updatedItem;
+    writeReferencesTo(filePath, items);
+
+    res.json({ item: updatedItem, total: items.length });
+  });
+
+  app.delete(`${basePath}/:ref`, (req, res) => {
+    const targetRef = safeDecodeParam(req.params.ref);
+    if (!targetRef) {
+      res.status(400).json({ error: 'Parâmetro de referência inválido.' });
+      return;
+    }
+
+    const items = readReferencesFrom(filePath);
+    const nextItems = items.filter(
+      (item) => item.ref.toLowerCase() !== targetRef.toLowerCase()
+    );
+
+    if (nextItems.length === items.length) {
+      res.status(404).json({ error: 'Referência não encontrada.' });
+      return;
+    }
+
+    writeReferencesTo(filePath, nextItems);
+    res.json({ deleted: targetRef, total: nextItems.length });
+  });
 }
 
 async function startServer(): Promise<void> {
@@ -121,106 +267,23 @@ async function startServer(): Promise<void> {
     } catch {
       refsMtime = 0;
     }
+    let incomingRefsMtime = 0;
+    try {
+      incomingRefsMtime = fs.statSync(INCOMING_REFS_FILE).mtimeMs;
+    } catch {
+      incomingRefsMtime = 0;
+    }
     res.setHeader('Cache-Control', 'no-store');
     res.json({
       version,
       buildHash,
-      refsMtime,
+      refsMtime: Math.max(refsMtime, incomingRefsMtime),
       checkedAt: new Date().toISOString(),
     });
   });
 
-  app.get('/api/references', (_req, res) => {
-    const items = readReferences();
-    res.json({
-      items,
-      total: items.length,
-    });
-  });
-
-  app.post('/api/references', (req, res) => {
-    const ref = String(req.body?.ref ?? '').trim();
-    const peca = String(req.body?.peca ?? '').trim();
-
-    if (!ref) {
-      res.status(400).json({ error: 'O campo Referência é obrigatório.' });
-      return;
-    }
-
-    const items = readReferences();
-    const existingIndex = items.findIndex(
-      (item) => item.ref.toLowerCase() === ref.toLowerCase()
-    );
-
-    if (existingIndex !== -1) {
-      res.status(409).json({
-        error: `A referência "${items[existingIndex].ref}" já existe na base de dados.`,
-      });
-      return;
-    }
-
-    const created: ReferenceRecord = { ref, peca };
-    const updatedItems = [created, ...items];
-    writeReferences(updatedItems);
-
-    res.status(201).json({ item: created, total: updatedItems.length });
-  });
-
-  app.put('/api/references/:originalRef', (req, res) => {
-    const originalRef = decodeURIComponent(req.params.originalRef).trim();
-    const nextRef = String(req.body?.ref ?? '').trim();
-    const nextPeca = String(req.body?.peca ?? '').trim();
-
-    if (!nextRef) {
-      res.status(400).json({ error: 'O campo Referência não pode ficar vazio.' });
-      return;
-    }
-
-    const items = readReferences();
-    const targetIndex = items.findIndex(
-      (item) => item.ref.toLowerCase() === originalRef.toLowerCase()
-    );
-
-    if (targetIndex === -1) {
-      res.status(404).json({ error: 'Referência não encontrada.' });
-      return;
-    }
-
-    if (nextRef.toLowerCase() !== originalRef.toLowerCase()) {
-      const collision = items.some(
-        (item, idx) =>
-          idx !== targetIndex && item.ref.toLowerCase() === nextRef.toLowerCase()
-      );
-      if (collision) {
-        res.status(409).json({
-          error: `Já existe outra entrada com a referência "${nextRef}".`,
-        });
-        return;
-      }
-    }
-
-    const updatedItem: ReferenceRecord = { ref: nextRef, peca: nextPeca };
-    items[targetIndex] = updatedItem;
-    writeReferences(items);
-
-    res.json({ item: updatedItem, total: items.length });
-  });
-
-  app.delete('/api/references/:ref', (req, res) => {
-    const targetRef = decodeURIComponent(req.params.ref).trim();
-    const items = readReferences();
-    const nextItems = items.filter(
-      (item) => item.ref.toLowerCase() !== targetRef.toLowerCase()
-    );
-
-    if (nextItems.length === items.length) {
-      res.status(404).json({ error: 'Referência não encontrada.' });
-      return;
-    }
-
-    writeReferences(nextItems);
-    res.json({ deleted: targetRef, total: nextItems.length });
-  });
+  registerReferenceRoutes(app, '/api/references', REFS_FILE);
+  registerReferenceRoutes(app, '/api/incoming-references', INCOMING_REFS_FILE);
 
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');

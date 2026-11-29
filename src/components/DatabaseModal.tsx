@@ -10,10 +10,11 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import type { ReferenceItem } from '../types.ts';
+import type { AppMode, ReferenceItem } from '../types.ts';
 
 interface DatabaseModalProps {
   open: boolean;
+  mode?: AppMode;
   references: ReferenceItem[];
   loading: boolean;
   onClose: () => void;
@@ -30,6 +31,7 @@ const PAGE_SIZE = 50;
 
 export const DatabaseModal: React.FC<DatabaseModalProps> = ({
   open,
+  mode = 'normal',
   references,
   loading,
   onClose,
@@ -38,6 +40,7 @@ export const DatabaseModal: React.FC<DatabaseModalProps> = ({
   onDelete,
   onApplyToLabel,
 }) => {
+  const isIncoming = mode === 'incoming';
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
 
@@ -97,6 +100,15 @@ export const DatabaseModal: React.FC<DatabaseModalProps> = ({
   useEffect(() => {
     setPage(1);
   }, [search]);
+
+  useEffect(() => {
+    setSearch('');
+    setPage(1);
+    setEditingOriginalRef(null);
+    setConfirmDeleteRef(null);
+    setAddError(null);
+    setEditError(null);
+  }, [mode]);
 
   if (!open) return null;
 
@@ -167,7 +179,7 @@ export const DatabaseModal: React.FC<DatabaseModalProps> = ({
   const handleExportCsv = () => {
     const escapeCsv = (val: string) => `"${val.replace(/"/g, '""')}"`;
     const rows = [
-      'Ref;Peca',
+      isIncoming ? 'Referencia;Denominacao' : 'Ref;Peca',
       ...filtered.map((item) => `${escapeCsv(item.ref)};${escapeCsv(item.peca)}`),
     ];
     const blob = new Blob(['\uFEFF' + rows.join('\n')], {
@@ -176,7 +188,9 @@ export const DatabaseModal: React.FC<DatabaseModalProps> = ({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `trigo-stop-referencias.csv`;
+    link.download = isIncoming
+      ? 'trigo-stop-incoming-referencias.csv'
+      : 'trigo-stop-referencias.csv';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -198,14 +212,20 @@ export const DatabaseModal: React.FC<DatabaseModalProps> = ({
               id="db-modal-title"
               className="font-display text-lg font-bold text-slate-900 tracking-tight"
             >
-              Base de Dados de Referências
+              {isIncoming
+                ? 'Base de Dados · Incoming'
+                : 'Base de Dados de Referências'}
             </h2>
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 mt-0.5">
               <span className="font-mono-tabular font-medium text-slate-700">
                 {references.length.toLocaleString('pt-PT')} referências
               </span>
               <span aria-hidden="true">·</span>
-              <span>Base local editável</span>
+              <span>
+                {isIncoming
+                  ? 'Base separada do modo Incoming'
+                  : 'Base local editável'}
+              </span>
             </div>
           </div>
 
@@ -259,7 +279,11 @@ export const DatabaseModal: React.FC<DatabaseModalProps> = ({
               <input
                 id="add-peca-input"
                 type="text"
-                placeholder="Designação da Peça (ex: BVM ASS JT 006)"
+                placeholder={
+                  isIncoming
+                    ? 'Denominação (ex: VALVE-ENG OIL PUMP FLOW)'
+                    : 'Designação da Peça (ex: BVM ASS JT 006)'
+                }
                 value={newPeca}
                 onChange={(e) => setNewPeca(e.target.value)}
                 className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#034263]/30 focus:border-[#034263]"
@@ -287,7 +311,11 @@ export const DatabaseModal: React.FC<DatabaseModalProps> = ({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Pesquisar por referência ou nome da peça..."
+              placeholder={
+                isIncoming
+                  ? 'Pesquisar por referência ou denominação...'
+                  : 'Pesquisar por referência ou nome da peça...'
+              }
               className="w-full pl-9 pr-8 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#034263]/20 focus:border-[#034263]"
             />
             {search && (
@@ -366,7 +394,7 @@ export const DatabaseModal: React.FC<DatabaseModalProps> = ({
                     Referência
                   </th>
                   <th className="py-2.5 px-4 text-xs font-semibold text-slate-600">
-                    Peça / Descrição
+                    {isIncoming ? 'Denominação' : 'Peça / Descrição'}
                   </th>
                   <th className="py-2.5 px-6 text-xs font-semibold text-slate-600 text-right w-56">
                     Ações
