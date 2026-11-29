@@ -569,16 +569,6 @@ export default function App() {
           </div>
         )}
 
-        {/* Active Incoming Mode Indicator */}
-        {isIncoming && (
-          <div className="no-print mb-3 w-full max-w-[14cm] mx-auto px-4 py-2 rounded-lg bg-[#034263] text-white flex items-center justify-between gap-2 text-xs font-semibold">
-            <span>STOP Incoming</span>
-            <span className="font-mono-tabular text-sky-100">
-              Base Incoming ({incomingReferences.length.toLocaleString('pt-PT')})
-            </span>
-          </div>
-        )}
-
         {/* Mode Tick Box: 2 Different Cards vs 2 Identical Cards */}
         <div
           className={`no-print mb-4 w-full max-w-[14cm] mx-auto rounded-lg border transition-colors ${
