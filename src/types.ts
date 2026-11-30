@@ -31,6 +31,7 @@ export const RESPONSAVEIS: string[] = [
 
 export const RESPONSAVEIS_INCOMING: string[] = [
   'SQF - Ricardo Almeida / Ricardo Júnior',
+  'SQF - Ricardo Almeida / João Maio',
 ];
 
 export const DEFAULT_INCOMING_MOTIVO = 'Incoming Preventivo';
