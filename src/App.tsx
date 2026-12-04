@@ -4,7 +4,6 @@ import {
   ArrowDownToLine,
   ArrowLeft,
   ArrowRightLeft,
-  Columns2,
   Eraser,
   Printer,
   Settings,
@@ -85,7 +84,6 @@ export default function App() {
 
   const [differentCards, setDifferentCards] = useState<boolean>(false);
   const [activeCard, setActiveCard] = useState<1 | 2>(1);
-  const [previewDual, setPreviewDual] = useState<boolean>(false);
 
   // Two completely separate databases: Normal vs Incoming
   const [references, setReferences] = useState<ReferenceItem[]>([]);
@@ -666,7 +664,7 @@ export default function App() {
 
           <div
             className={`max-w-full ${
-              differentCards || previewDual
+              differentCards
                 ? 'flex flex-col items-center'
                 : 'hidden print:flex print:flex-col print:items-center'
             }`}
@@ -708,35 +706,8 @@ export default function App() {
           </div>
         </div>
 
-        {/* Bottom Actions below STOP Card (hidden on print) */}
-        <div className="no-print mt-5 w-full max-w-[14cm] mx-auto grid grid-cols-2 gap-3">
-          <button
-            type="button"
-            disabled={differentCards}
-            onClick={() => setPreviewDual((prev) => !prev)}
-            className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-bold rounded-lg border transition-colors whitespace-nowrap ${
-              differentCards
-                ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
-                : previewDual
-                  ? 'bg-slate-900 text-white border-slate-900 cursor-pointer'
-                  : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-50 cursor-pointer'
-            }`}
-            title={
-              differentCards
-                ? 'Os 2 cartões diferentes já estão visíveis'
-                : 'Alternar pré-visualização das 2 etiquetas A5 por página'
-            }
-          >
-            <Columns2 className="w-4 h-4 shrink-0" />
-            <span className="truncate">
-              {differentCards
-                ? '2 Cartões Visíveis'
-                : previewDual
-                  ? 'Vista Simples'
-                  : 'Pré-visualizar A4 (2x)'}
-            </span>
-          </button>
-
+        {/* Bottom Action below STOP Card (hidden on print) */}
+        <div className="no-print mt-5 w-full max-w-[14cm] mx-auto">
           <button
             type="button"
             onClick={() => window.print()}
