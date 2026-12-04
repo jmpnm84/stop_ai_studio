@@ -199,28 +199,33 @@ export const DatabaseModal: React.FC<DatabaseModalProps> = ({
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-6"
+      className="no-print fixed inset-0 z-50 bg-[#171a45]/50 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="db-modal-title"
     >
-      <div className="bg-white border border-slate-200 rounded-xl shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div className="bg-white border border-[#929496]/40 rounded-lg shadow-xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden">
+        {/* Official TRIGO Blue -> Green Top Accent Strip */}
+        <div className="h-[4px] w-full trigo-gradient-brand shrink-0" aria-hidden="true" />
+
         {/* Top Modal Header */}
-        <div className="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4 bg-white">
+        <div className="px-6 py-4 border-b border-[#e6e7e8] flex flex-wrap items-start justify-between gap-4 bg-white">
           <div className="min-w-0">
             <h2
               id="db-modal-title"
-              className="font-display text-lg font-bold text-slate-900 tracking-tight"
+              className="font-display text-lg font-bold text-[#004983] leading-tight"
             >
               {isIncoming
-                ? 'Base de Dados · Incoming'
+                ? 'Base de Dados | Incoming'
                 : 'Base de Dados de Referências'}
             </h2>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 mt-0.5">
-              <span className="font-mono-tabular font-medium text-slate-700">
+            {/* Signature TRIGO Green Underscore aligned under first 5 letters */}
+            <div className="h-[3px] w-12 bg-[#a8c855] mt-1.5" aria-hidden="true" />
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[#59595b] mt-2">
+              <span className="font-bold text-[#004983] trigo-tabular">
                 {references.length.toLocaleString('pt-PT')} referências
               </span>
-              <span aria-hidden="true">·</span>
+              <span className="text-[#929496]" aria-hidden="true">|</span>
               <span>
                 {isIncoming
                   ? 'Base separada do modo Incoming'
@@ -233,7 +238,7 @@ export const DatabaseModal: React.FC<DatabaseModalProps> = ({
             <button
               type="button"
               onClick={handleExportCsv}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold rounded-md border border-[#929496]/60 bg-white text-[#004983] hover:bg-[#e6e7e8]/60 hover:border-[#004983] transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Exportar CSV</span>
@@ -243,7 +248,7 @@ export const DatabaseModal: React.FC<DatabaseModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Fechar base de dados"
-              className="inline-flex items-center justify-center w-9 h-9 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
+              className="inline-flex items-center justify-center w-9 h-9 rounded-md text-[#59595b] hover:text-[#171a45] hover:bg-[#e6e7e8] transition-colors cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
@@ -253,7 +258,7 @@ export const DatabaseModal: React.FC<DatabaseModalProps> = ({
         {/* Dynamic Quick-Add Bar */}
         <form
           onSubmit={handleAddSubmit}
-          className="px-6 py-3.5 bg-slate-50 border-b border-slate-200"
+          className="px-6 py-3.5 bg-[#e6e7e8]/60 border-b border-[#e6e7e8]"
         >
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
             <div className="sm:w-56">
@@ -269,7 +274,7 @@ export const DatabaseModal: React.FC<DatabaseModalProps> = ({
                   setNewRef(e.target.value);
                   if (addError) setAddError(null);
                 }}
-                className="w-full px-3 py-2 text-sm font-mono-tabular bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#034263]/30 focus:border-[#034263]"
+                className="w-full px-3 py-2 text-sm font-mono-tabular text-[#171a45] bg-white border border-[#929496]/60 rounded-md focus:outline-none focus:ring-2 focus:ring-[#004983]/25 focus:border-[#004983]"
               />
             </div>
             <div className="flex-1">
@@ -286,27 +291,27 @@ export const DatabaseModal: React.FC<DatabaseModalProps> = ({
                 }
                 value={newPeca}
                 onChange={(e) => setNewPeca(e.target.value)}
-                className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#034263]/30 focus:border-[#034263]"
+                className="w-full px-3 py-2 text-sm text-[#171a45] bg-white border border-[#929496]/60 rounded-md focus:outline-none focus:ring-2 focus:ring-[#004983]/25 focus:border-[#004983]"
               />
             </div>
             <button
               type="submit"
               disabled={adding}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-[#034263] hover:bg-[#02334d] rounded-lg transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-[#004983] hover:bg-[#171a45] rounded-md transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0"
             >
               <Plus className="w-4 h-4" />
               <span>{adding ? 'A adicionar...' : 'Adicionar'}</span>
             </button>
           </div>
           {addError && (
-            <p className="text-xs font-medium text-red-600 mt-2">{addError}</p>
+            <p className="text-xs font-medium text-red-700 mt-2">{addError}</p>
           )}
         </form>
 
         {/* Search & Filter Row */}
-        <div className="px-6 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-white">
+        <div className="px-6 py-3 border-b border-[#e6e7e8] flex flex-wrap items-center justify-between gap-3 bg-white">
           <div className="relative flex-1 min-w-[240px]">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#929496] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={search}
@@ -316,27 +321,28 @@ export const DatabaseModal: React.FC<DatabaseModalProps> = ({
                   ? 'Pesquisar por referência ou denominação...'
                   : 'Pesquisar por referência ou nome da peça...'
               }
-              className="w-full pl-9 pr-8 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#034263]/20 focus:border-[#034263]"
+              className="w-full pl-9 pr-8 py-2 text-sm text-[#171a45] bg-[#e6e7e8]/45 border border-[#929496]/40 rounded-md focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#004983]/20 focus:border-[#004983]"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch('')}
                 aria-label="Limpar pesquisa"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#929496] hover:text-[#171a45] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
 
-          <div className="flex items-center gap-4 text-xs text-slate-500 font-mono-tabular">
-            <span>
+          <div className="flex items-center gap-3 text-xs text-[#59595b] trigo-tabular">
+            <span className="font-bold text-[#004983]">
               {filtered.length === references.length
                 ? `${references.length.toLocaleString('pt-PT')} itens`
                 : `${filtered.length.toLocaleString('pt-PT')} de ${references.length.toLocaleString('pt-PT')} encontrados`}
             </span>
-            <span className="hidden sm:inline text-slate-400">
+            <span className="hidden sm:inline text-[#929496]" aria-hidden="true">|</span>
+            <span className="hidden sm:inline text-[#929496]">
               Duplo clique numa linha para editar
             </span>
           </div>
@@ -356,31 +362,31 @@ export const DatabaseModal: React.FC<DatabaseModalProps> = ({
           </div>
         )}
 
-        {/* Data Table */}
+        {/* Data Table (TRIGO Guidelines p. 29: subtle light shades of gray and thin lines) */}
         <div className="flex-1 overflow-y-auto">
           {loading ? (
             <div className="p-6 space-y-2.5">
               {Array.from({ length: 8 }).map((_, idx) => (
                 <div
                   key={idx}
-                  className="h-10 bg-slate-100 rounded-md animate-pulse"
+                  className="h-10 bg-[#e6e7e8]/70 rounded-md animate-pulse"
                 />
               ))}
             </div>
           ) : visibleItems.length === 0 ? (
             <div className="py-16 px-6 text-center">
-              <p className="text-sm font-medium text-slate-700">
+              <p className="text-sm font-bold text-[#171a45]">
                 Nenhuma referência encontrada
                 {search ? ` para "${search}"` : ''}.
               </p>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-[#59595b] mt-1">
                 Adicione uma nova referência acima ou ajuste os termos de pesquisa.
               </p>
               {search && (
                 <button
                   type="button"
                   onClick={() => setSearch('')}
-                  className="mt-4 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
+                  className="mt-4 px-3.5 py-2 text-xs font-bold text-[#004983] bg-[#e6e7e8] hover:bg-[#929496]/30 rounded-md transition-colors cursor-pointer"
                 >
                   Limpar pesquisa
                 </button>
@@ -388,20 +394,20 @@ export const DatabaseModal: React.FC<DatabaseModalProps> = ({
             </div>
           ) : (
             <table className="w-full border-collapse text-left">
-              <thead className="sticky top-0 bg-slate-50 border-b border-slate-200 z-10">
+              <thead className="sticky top-0 bg-[#e6e7e8] border-b border-[#929496]/45 z-10">
                 <tr>
-                  <th className="py-2.5 px-6 text-xs font-semibold text-slate-600 w-52">
+                  <th className="py-2.5 px-6 text-xs font-bold text-[#004983] w-52">
                     Referência
                   </th>
-                  <th className="py-2.5 px-4 text-xs font-semibold text-slate-600">
+                  <th className="py-2.5 px-4 text-xs font-bold text-[#004983]">
                     {isIncoming ? 'Denominação' : 'Peça / Descrição'}
                   </th>
-                  <th className="py-2.5 px-6 text-xs font-semibold text-slate-600 text-right w-56">
+                  <th className="py-2.5 px-6 text-xs font-bold text-[#004983] text-right w-56">
                     Ações
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#e6e7e8]">
                 {visibleItems.map((item) => {
                   const isEditing = editingOriginalRef === item.ref;
                   const isConfirmingDelete = confirmDeleteRef === item.ref;
@@ -414,8 +420,8 @@ export const DatabaseModal: React.FC<DatabaseModalProps> = ({
                       }}
                       className={`transition-colors ${
                         isEditing
-                          ? 'bg-amber-50/60'
-                          : 'hover:bg-slate-50/90'
+                          ? 'bg-[#a8c855]/15'
+                          : 'hover:bg-[#e6e7e8]/45'
                       }`}
                     >
                       <td className="py-2 px-6 align-middle">
@@ -433,10 +439,10 @@ export const DatabaseModal: React.FC<DatabaseModalProps> = ({
                                 cancelEditing();
                               }
                             }}
-                            className="w-full px-2.5 py-1.5 text-sm font-mono-tabular font-medium bg-white border border-[#034263] rounded-md focus:outline-none"
+                            className="w-full px-2.5 py-1.5 text-sm font-mono-tabular font-medium text-[#171a45] bg-white border border-[#004983] rounded-md focus:outline-none"
                           />
                         ) : (
-                          <span className="font-mono-tabular text-sm font-semibold text-slate-900">
+                          <span className="font-mono-tabular text-sm font-semibold text-[#004983]">
                             {item.ref}
                           </span>
                         )}
@@ -456,12 +462,12 @@ export const DatabaseModal: React.FC<DatabaseModalProps> = ({
                                 cancelEditing();
                               }
                             }}
-                            className="w-full px-2.5 py-1.5 text-sm bg-white border border-[#034263] rounded-md focus:outline-none"
+                            className="w-full px-2.5 py-1.5 text-sm text-[#171a45] bg-white border border-[#004983] rounded-md focus:outline-none"
                           />
                         ) : (
-                          <span className="text-sm text-slate-700">
+                          <span className="text-sm text-[#59595b]">
                             {item.peca || (
-                              <span className="text-slate-400 italic">
+                              <span className="text-[#929496] italic">
                                 Sem descrição
                               </span>
                             )}
@@ -476,7 +482,7 @@ export const DatabaseModal: React.FC<DatabaseModalProps> = ({
                               type="button"
                               onClick={commitEdit}
                               disabled={savingEdit}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-md transition-colors cursor-pointer disabled:opacity-50"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-[#171a45] bg-[#a8c855] hover:bg-[#96b843] rounded-md transition-colors cursor-pointer disabled:opacity-50"
                             >
                               <Check className="w-3.5 h-3.5" />
                               <span>Guardar</span>
@@ -484,7 +490,7 @@ export const DatabaseModal: React.FC<DatabaseModalProps> = ({
                             <button
                               type="button"
                               onClick={cancelEditing}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md transition-colors cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-[#59595b] bg-[#e6e7e8] hover:bg-[#929496]/35 rounded-md transition-colors cursor-pointer"
                             >
                               <X className="w-3.5 h-3.5" />
                               <span>Cancelar</span>
@@ -496,7 +502,7 @@ export const DatabaseModal: React.FC<DatabaseModalProps> = ({
                               type="button"
                               onClick={() => handleDeleteConfirm(item.ref)}
                               disabled={deletingRef === item.ref}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-md transition-colors cursor-pointer disabled:opacity-50"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-white bg-red-600 hover:bg-red-700 rounded-md transition-colors cursor-pointer disabled:opacity-50"
                             >
                               <span>
                                 {deletingRef === item.ref
@@ -507,7 +513,7 @@ export const DatabaseModal: React.FC<DatabaseModalProps> = ({
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteRef(null)}
-                              className="px-2.5 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md transition-colors cursor-pointer"
+                              className="px-2.5 py-1.5 text-xs font-bold text-[#59595b] bg-[#e6e7e8] hover:bg-[#929496]/35 rounded-md transition-colors cursor-pointer"
                             >
                               Cancelar
                             </button>
@@ -517,7 +523,7 @@ export const DatabaseModal: React.FC<DatabaseModalProps> = ({
                             <button
                               type="button"
                               onClick={() => onApplyToLabel(item)}
-                              className="px-2.5 py-1.5 text-xs font-semibold text-[#034263] hover:bg-[#034263]/10 rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                              className="px-2.5 py-1.5 text-xs font-bold text-[#004983] hover:bg-[#004983]/10 rounded-md transition-colors cursor-pointer whitespace-nowrap"
                               title="Preencher esta referência na etiqueta STOP"
                             >
                               Usar
@@ -527,7 +533,7 @@ export const DatabaseModal: React.FC<DatabaseModalProps> = ({
                               onClick={() => startEditing(item)}
                               aria-label={`Editar ${item.ref}`}
                               title="Editar referência"
-                              className="p-2 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-md transition-colors cursor-pointer"
+                              className="p-2 text-[#59595b] hover:text-[#004983] hover:bg-[#e6e7e8] rounded-md transition-colors cursor-pointer"
                             >
                               <Pencil className="w-3.5 h-3.5" />
                             </button>
@@ -539,7 +545,7 @@ export const DatabaseModal: React.FC<DatabaseModalProps> = ({
                               }}
                               aria-label={`Remover ${item.ref}`}
                               title="Remover referência"
-                              className="p-2 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors cursor-pointer"
+                              className="p-2 text-[#59595b] hover:text-red-600 hover:bg-red-50 rounded-md transition-colors cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -555,9 +561,10 @@ export const DatabaseModal: React.FC<DatabaseModalProps> = ({
         </div>
 
         {/* Pagination Footer */}
-        <div className="px-6 py-3 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
-          <div className="text-xs text-slate-500 font-mono-tabular">
-            Página {safePage} de {totalPages}
+        <div className="px-6 py-3 border-t border-[#e6e7e8] bg-[#e6e7e8]/55 flex flex-wrap items-center justify-between gap-3">
+          <div className="text-xs text-[#59595b] trigo-tabular">
+            Página <span className="font-bold text-[#004983]">{safePage}</span> de{' '}
+            <span className="font-bold text-[#004983]">{totalPages}</span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -567,7 +574,7 @@ export const DatabaseModal: React.FC<DatabaseModalProps> = ({
                 disabled={safePage <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 aria-label="Página anterior"
-                className="inline-flex items-center justify-center w-8 h-8 rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 cursor-pointer disabled:cursor-default"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-md border border-[#929496]/50 bg-white text-[#004983] hover:bg-[#e6e7e8] disabled:opacity-40 cursor-pointer disabled:cursor-default"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -576,7 +583,7 @@ export const DatabaseModal: React.FC<DatabaseModalProps> = ({
                 disabled={safePage >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 aria-label="Página seguinte"
-                className="inline-flex items-center justify-center w-8 h-8 rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 cursor-pointer disabled:cursor-default"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-md border border-[#929496]/50 bg-white text-[#004983] hover:bg-[#e6e7e8] disabled:opacity-40 cursor-pointer disabled:cursor-default"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>

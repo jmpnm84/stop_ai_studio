@@ -76,7 +76,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-[2px] flex items-center justify-center p-4"
+      className="no-print fixed inset-0 z-50 bg-[#171a45]/50 backdrop-blur-[2px] flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="settings-modal-title"
@@ -84,17 +84,22 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="bg-white border border-slate-200 rounded-xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div className="bg-white border border-[#929496]/40 rounded-lg shadow-xl w-full max-w-md overflow-hidden">
+        {/* Official TRIGO Blue -> Green Top Accent Strip */}
+        <div className="h-[4px] w-full trigo-gradient-brand" aria-hidden="true" />
+
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
+        <div className="px-6 py-4 border-b border-[#e6e7e8] flex items-start justify-between gap-4">
           <div>
             <h2
               id="settings-modal-title"
-              className="font-display text-base font-bold text-slate-900"
+              className="font-display text-lg font-bold text-[#004983] leading-tight"
             >
               Definições
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5 font-mono-tabular">
+            {/* Signature TRIGO Green Underscore aligned under first 5 letters */}
+            <div className="h-[3px] w-11 bg-[#a8c855] mt-1.5" aria-hidden="true" />
+            <p className="text-xs text-[#929496] mt-2 trigo-tabular">
               Versão {currentVersion}
             </p>
           </div>
@@ -102,14 +107,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Fechar definições"
-            className="inline-flex items-center justify-center w-9 h-9 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center w-9 h-9 rounded-md text-[#59595b] hover:text-[#171a45] hover:bg-[#e6e7e8] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Settings List */}
-        <div className="divide-y divide-slate-200">
+        <div className="divide-y divide-[#e6e7e8]">
           {/* Base de Dados */}
           <button
             type="button"
@@ -117,30 +122,33 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               onClose();
               onOpenDatabase();
             }}
-            className="w-full px-6 py-4 flex items-center justify-between gap-4 text-left hover:bg-slate-50 transition-colors cursor-pointer"
+            className="w-full px-6 py-4 flex items-center justify-between gap-4 text-left hover:bg-[#e6e7e8]/45 transition-colors cursor-pointer"
           >
             <div className="flex items-start gap-3 min-w-0">
-              <div className="mt-0.5 text-[#034263] shrink-0">
+              <div className="mt-0.5 text-[#004983] shrink-0">
                 <Database className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <div className="text-sm font-semibold text-slate-900">
-                  {isIncoming ? 'Base de Dados · Incoming' : 'Base de Dados'}
+                <div className="text-sm font-bold text-[#171a45]">
+                  {isIncoming ? 'Base de Dados | Incoming' : 'Base de Dados'}
                 </div>
-                <div className="text-xs text-slate-500 mt-0.5 font-mono-tabular">
-                  {referencesCount.toLocaleString('pt-PT')} referências · Adicionar, editar ou remover
+                <div className="text-xs text-[#59595b] mt-0.5 trigo-tabular">
+                  <span className="font-bold text-[#004983]">
+                    {referencesCount.toLocaleString('pt-PT')}
+                  </span>{' '}
+                  referências <span className="text-[#929496] mx-1">|</span> Adicionar, editar ou remover
                 </div>
               </div>
             </div>
-            <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+            <ChevronRight className="w-4 h-4 text-[#929496] shrink-0" />
           </button>
 
           {/* Atualizações */}
           <div className="px-6 py-4 flex items-center justify-between gap-4">
             <div className="flex items-start gap-3 min-w-0">
-              <div className="mt-0.5 text-[#034263] shrink-0">
+              <div className="mt-0.5 text-[#004983] shrink-0">
                 {updateAvailable ? (
-                  <ArrowDownToLine className="w-5 h-5 text-amber-600" />
+                  <ArrowDownToLine className="w-5 h-5 text-[#004983]" />
                 ) : (
                   <RefreshCw
                     className={`w-5 h-5 ${checkingUpdate ? 'animate-spin' : ''}`}
@@ -148,12 +156,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 )}
               </div>
               <div className="min-w-0">
-                <div className="text-sm font-semibold text-slate-900">
+                <div className="text-sm font-bold text-[#171a45]">
                   {updateAvailable
                     ? 'Atualização disponível'
                     : 'Atualizações da aplicação'}
                 </div>
-                <div className="text-xs text-slate-500 mt-0.5">
+                <div className="text-xs text-[#59595b] mt-0.5">
                   {updateAvailable
                     ? 'Nova versão pronta a instalar.'
                     : 'Verificar se existem novas versões.'}
@@ -167,8 +175,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               disabled={checkingUpdate || installingUpdate}
               className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-60 ${
                 updateAvailable
-                  ? 'bg-[#ffdc00] text-black border border-amber-500 hover:bg-[#f2d000]'
-                  : 'bg-[#034263] text-white hover:bg-[#02334d]'
+                  ? 'bg-[#a8c855] text-[#171a45] hover:bg-[#96b843]'
+                  : 'bg-[#004983] text-white hover:bg-[#171a45]'
               }`}
             >
               {updateAvailable ? (
@@ -189,14 +197,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <div className="px-6 py-4">
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-start gap-3 min-w-0">
-                <div className="mt-0.5 text-[#034263] shrink-0">
+                <div className="mt-0.5 text-[#004983] shrink-0">
                   <Smartphone className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-sm font-semibold text-slate-900">
+                  <div className="text-sm font-bold text-[#171a45]">
                     Instalar Aplicação
                   </div>
-                  <div className="text-xs text-slate-500 mt-0.5">
+                  <div className="text-xs text-[#59595b] mt-0.5">
                     {isInstalled
                       ? 'A aplicação já está instalada neste dispositivo.'
                       : 'Adicionar ao ecrã inicial para acesso rápido e offline.'}
@@ -205,8 +213,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
 
               {isInstalled ? (
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 whitespace-nowrap shrink-0">
-                  <CheckCircle2 className="w-4 h-4" />
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#004983] whitespace-nowrap shrink-0">
+                  <CheckCircle2 className="w-4 h-4 text-[#a8c855]" />
                   <span>Instalada</span>
                 </span>
               ) : (
@@ -214,19 +222,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   type="button"
                   onClick={handleInstallAppClick}
                   disabled={installingApp}
-                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-bold text-slate-900 bg-white border border-slate-300 hover:bg-slate-50 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-60"
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-bold text-[#004983] bg-white border border-[#929496]/60 hover:bg-[#e6e7e8]/60 hover:border-[#004983] rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-60"
                 >
-                  <Download className="w-3.5 h-3.5 text-[#034263]" />
+                  <Download className="w-3.5 h-3.5 text-[#004983]" />
                   <span>{installingApp ? 'A instalar...' : 'Instalar App'}</span>
                 </button>
               )}
             </div>
 
             {showInstallGuide && !isInstalled && (
-              <div className="mt-3 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed space-y-1.5">
+              <div className="mt-3 p-3 rounded-md bg-[#e6e7e8]/65 border border-[#929496]/35 text-xs text-[#59595b] leading-relaxed space-y-1.5">
                 {isIOS ? (
                   <>
-                    <p className="font-semibold text-slate-900">
+                    <p className="font-bold text-[#171a45]">
                       Como instalar no iPhone / iPad (Safari):
                     </p>
                     <p>
@@ -238,7 +246,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </>
                 ) : (
                   <>
-                    <p className="font-semibold text-slate-900">
+                    <p className="font-bold text-[#171a45]">
                       Como instalar neste navegador:
                     </p>
                     <p>

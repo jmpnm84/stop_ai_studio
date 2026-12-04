@@ -26,8 +26,8 @@ export default defineConfig(() => {
           short_name: 'Trigo STOP',
           description:
             'Emissão de etiquetas STOP (Não Usar) e gestão dinâmica da base de dados de referências e peças.',
-          theme_color: '#ffdc00',
-          background_color: '#ffffff',
+          theme_color: '#004983',
+          background_color: '#e6e7e8',
           display: 'standalone',
           start_url: '/',
           scope: '/',

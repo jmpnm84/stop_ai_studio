@@ -448,14 +448,17 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f3f4f6] text-slate-900 print:bg-white">
+    <div className="min-h-screen flex flex-col bg-[#e6e7e8] text-[#59595b] print:bg-white">
+      {/* Official TRIGO Top Edge Brand Bar (hidden on print) */}
+      <div className="no-print h-[5px] w-full bg-[#004983]" aria-hidden="true" />
+
       {/* Top Bar (hidden on print) */}
-      <header className="no-print bg-white border-b border-slate-200 px-3 py-3">
+      <header className="no-print bg-white border-b border-[#929496]/35 px-3 py-3">
         <div className="w-full max-w-[14cm] mx-auto grid grid-cols-3 gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={handleClearForm}
-            className="w-full inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2.5 text-xs sm:text-sm font-bold text-white bg-[#d61c1c] hover:bg-[#b91616] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+            className="w-full inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2.5 text-xs sm:text-sm font-bold text-white bg-[#59595b] hover:bg-[#171a45] rounded-md transition-colors cursor-pointer whitespace-nowrap"
           >
             <Eraser className="w-4 h-4 shrink-0" />
             <span>Limpar</span>
@@ -469,10 +472,10 @@ export default function App() {
                 ? 'Voltar à aplicação STOP normal'
                 : 'Entrar em modo STOP Incoming'
             }
-            className={`w-full inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2.5 text-xs sm:text-sm font-bold rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${
+            className={`w-full inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2.5 text-xs sm:text-sm font-bold rounded-md border transition-colors cursor-pointer whitespace-nowrap ${
               isIncoming
-                ? 'bg-[#ffdc00] text-black border-amber-500 hover:bg-[#f2d000]'
-                : 'bg-[#034263] text-white border-[#034263] hover:bg-[#02334d]'
+                ? 'bg-[#a8c855] text-[#171a45] border-[#a8c855] hover:bg-[#96b843]'
+                : 'bg-[#004983] text-white border-[#004983] hover:bg-[#171a45] hover:border-[#171a45]'
             }`}
           >
             {isIncoming ? (
@@ -486,13 +489,13 @@ export default function App() {
           <button
             type="button"
             onClick={() => setSettingsOpen(true)}
-            className={`w-full inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2.5 text-xs sm:text-sm font-bold rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${
+            className={`w-full inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2.5 text-xs sm:text-sm font-bold rounded-md border transition-colors cursor-pointer whitespace-nowrap ${
               updateAvailable
-                ? 'bg-[#ffdc00] text-black border-amber-500 hover:bg-[#f2d000]'
-                : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-50'
+                ? 'bg-[#a8c855]/25 text-[#171a45] border-[#a8c855] hover:bg-[#a8c855]/40'
+                : 'bg-white text-[#171a45] border-[#929496]/60 hover:bg-[#e6e7e8]/60 hover:border-[#004983]'
             }`}
           >
-            <Settings className="w-4 h-4 shrink-0" />
+            <Settings className="w-4 h-4 shrink-0 text-[#004983]" />
             <span>Definições</span>
           </button>
         </div>
@@ -505,10 +508,10 @@ export default function App() {
         {updateAvailable && (
           <div
             role="alert"
-            className="no-print mb-4 px-4 py-3 rounded-lg border border-amber-400 bg-amber-50 text-slate-900 flex flex-wrap items-center justify-between gap-3 shadow-sm max-w-[14cm] lg:max-w-3xl w-full"
+            className="no-print mb-4 px-4 py-3 rounded-md border border-[#a8c855] bg-white text-[#171a45] flex flex-wrap items-center justify-between gap-3 max-w-[14cm] lg:max-w-3xl w-full"
           >
             <div className="flex items-center gap-2.5 text-sm">
-              <ArrowDownToLine className="w-4 h-4 text-amber-700 shrink-0" />
+              <ArrowDownToLine className="w-4 h-4 text-[#004983] shrink-0" />
               <span className="font-medium">
                 Nova atualização disponível para a aplicação. Deseja instalar agora?
               </span>
@@ -518,14 +521,14 @@ export default function App() {
                 type="button"
                 onClick={installUpdate}
                 disabled={installingUpdate}
-                className="px-3.5 py-1.5 text-xs font-bold bg-[#034263] text-white hover:bg-[#02334d] rounded-md transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap"
+                className="px-3.5 py-1.5 text-xs font-bold bg-[#004983] text-white hover:bg-[#171a45] rounded-md transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap"
               >
                 {installingUpdate ? 'A instalar...' : 'Instalar agora'}
               </button>
               <button
                 type="button"
                 onClick={dismissUpdate}
-                className="px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-amber-100 rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                className="px-2.5 py-1.5 text-xs font-medium text-[#59595b] hover:text-[#171a45] hover:bg-[#e6e7e8] rounded-md transition-colors cursor-pointer whitespace-nowrap"
               >
                 Mais tarde
               </button>
@@ -535,8 +538,8 @@ export default function App() {
 
         {/* Offline Banner */}
         {!isOnline && (
-          <div className="no-print mb-4 px-4 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-medium flex items-center gap-2 max-w-[14cm] lg:max-w-3xl w-full">
-            <WifiOff className="w-4 h-4 text-amber-600 shrink-0" />
+          <div className="no-print mb-4 px-4 py-2 rounded-md border border-[#929496]/50 bg-white text-[#59595b] text-xs font-medium flex items-center gap-2 max-w-[14cm] lg:max-w-3xl w-full">
+            <WifiOff className="w-4 h-4 text-[#004983] shrink-0" />
             <span>
               Sem ligação à internet — a trabalhar em modo offline com os dados guardados localmente.
             </span>
@@ -547,12 +550,12 @@ export default function App() {
         {toast && (
           <div
             role="status"
-            className={`no-print mb-4 px-4 py-2.5 rounded-lg border text-sm font-medium flex items-center gap-3 shadow-sm max-w-[14cm] w-full justify-between ${
+            className={`no-print mb-4 px-4 py-2.5 rounded-md border text-sm font-medium flex items-center gap-3 max-w-[14cm] w-full justify-between ${
               toast.tone === 'error'
-                ? 'bg-red-50 border-red-200 text-red-800'
+                ? 'bg-red-50 border-red-300 text-red-900'
                 : toast.tone === 'success'
-                  ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                  : 'bg-white border-slate-200 text-slate-800'
+                  ? 'bg-white border-[#a8c855] text-[#171a45]'
+                  : 'bg-white border-[#004983]/35 text-[#171a45]'
             }`}
           >
             <span>{toast.text}</span>
@@ -560,7 +563,7 @@ export default function App() {
               type="button"
               onClick={() => setToast(null)}
               aria-label="Fechar notificação"
-              className="text-current opacity-60 hover:opacity-100 cursor-pointer"
+              className="text-[#59595b] hover:text-[#171a45] cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -569,16 +572,16 @@ export default function App() {
 
         {/* Mode Tick Box: 2 Different Cards vs 2 Identical Cards */}
         <div
-          className={`no-print mb-4 w-full max-w-[14cm] mx-auto rounded-lg border transition-colors ${
+          className={`no-print mb-4 w-full max-w-[14cm] mx-auto rounded-md border transition-colors ${
             differentCards
-              ? 'bg-amber-50 border-amber-400'
-              : 'bg-white border-slate-200'
+              ? 'bg-white border-[#004983]'
+              : 'bg-white border-[#929496]/45'
           }`}
         >
           <label
             htmlFor="different-cards-toggle"
-            className={`flex items-center justify-between gap-3 px-4 py-2.5 rounded-lg cursor-pointer select-none transition-colors ${
-              differentCards ? 'hover:bg-amber-100/60' : 'hover:bg-slate-50'
+            className={`flex items-center justify-between gap-3 px-4 py-2.5 rounded-md cursor-pointer select-none transition-colors ${
+              differentCards ? 'hover:bg-[#e6e7e8]/45' : 'hover:bg-[#e6e7e8]/40'
             }`}
           >
             <span className="inline-flex items-center gap-2.5">
@@ -593,23 +596,23 @@ export default function App() {
                     setActiveCard(1);
                   }
                 }}
-                className="w-4 h-4 rounded border-slate-300 accent-[#034263] cursor-pointer"
+                className="w-4 h-4 rounded border-[#929496] accent-[#004983] cursor-pointer"
               />
               {differentCards && (
                 <AlertTriangle
-                  className="w-5 h-5 text-black fill-[#ffdc00] shrink-0"
+                  className="w-5 h-5 text-[#171a45] fill-[#ffdc00] shrink-0"
                   aria-hidden="true"
                 />
               )}
-              <span className="text-sm font-semibold text-slate-900">
+              <span className="text-sm font-bold text-[#171a45]">
                 Fazer 2 cartões diferentes
               </span>
             </span>
             <span
               className={`text-xs whitespace-nowrap ${
                 differentCards
-                  ? 'font-bold text-amber-900'
-                  : 'text-slate-500'
+                  ? 'font-bold text-[#004983]'
+                  : 'text-[#59595b]'
               }`}
             >
               {differentCards ? 'Cartões independentes' : 'Imprime 2 iguais'}
@@ -618,10 +621,10 @@ export default function App() {
           {differentCards && (
             <div
               role="alert"
-              className="border-t border-amber-300/80 px-4 py-2 flex items-center gap-2 text-xs font-medium text-amber-950"
+              className="border-t border-[#e6e7e8] bg-[#a8c855]/15 px-4 py-2 flex items-center gap-2 text-xs font-medium text-[#171a45]"
             >
               <AlertTriangle
-                className="w-4 h-4 text-black fill-[#ffdc00] shrink-0"
+                className="w-4 h-4 text-[#171a45] fill-[#ffdc00] shrink-0"
                 aria-hidden="true"
               />
               <span>
@@ -640,11 +643,11 @@ export default function App() {
           >
             {differentCards && (
               <div className="no-print mb-2 w-full flex items-center justify-between px-1">
-                <span className="text-xs font-bold text-slate-700">
+                <span className="text-xs font-bold text-[#59595b]">
                   Cartão 1
                 </span>
                 {activeCard === 1 && (
-                  <span className="text-xs font-medium text-[#034263]">
+                  <span className="text-xs font-bold text-[#004983]">
                     Selecionado
                   </span>
                 )}
@@ -677,11 +680,11 @@ export default function App() {
           >
             {differentCards && (
               <div className="no-print mb-2 w-full flex items-center justify-between px-1">
-                <span className="text-xs font-bold text-slate-700">
+                <span className="text-xs font-bold text-[#59595b]">
                   Cartão 2
                 </span>
                 {activeCard === 2 && (
-                  <span className="text-xs font-medium text-[#034263]">
+                  <span className="text-xs font-bold text-[#004983]">
                     Selecionado
                   </span>
                 )}
@@ -711,13 +714,16 @@ export default function App() {
           <button
             type="button"
             onClick={() => window.print()}
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-bold text-white bg-[#034263] hover:bg-[#02334d] rounded-lg shadow-xs transition-colors cursor-pointer whitespace-nowrap"
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-bold text-white trigo-gradient-navy-blue rounded-md transition-opacity cursor-pointer whitespace-nowrap"
           >
             <Printer className="w-4 h-4 shrink-0" />
             <span>Imprimir</span>
           </button>
         </div>
       </main>
+
+      {/* Official TRIGO Bottom Edge Brand Accent Bar (hidden on print) */}
+      <div className="no-print mt-auto h-[5px] w-full bg-[#a8c855]" aria-hidden="true" />
 
       {/* Settings Modal */}
       <SettingsModal

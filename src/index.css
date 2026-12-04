@@ -2,16 +2,25 @@
 
 @layer base {
   :root {
-    --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
-    --font-sans: 'DM Sans', system-ui, sans-serif;
+    /* Official TRIGO Group Corporate Identity Palette (06/2024) */
+    --trigo-blue: #004983;
+    --trigo-green: #a8c855;
+    --trigo-light-gray: #e6e7e8;
+    --trigo-medium-gray: #929496;
+    --trigo-dark-gray: #59595b;
+    --trigo-navy: #171a45;
+
+    --font-display: 'Helvetica Neue', Helvetica, 'Archivo', Arial, sans-serif;
+    --font-sans: 'Helvetica Neue', Helvetica, 'Archivo', Arial, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: #f3f4f6;
-    color: #0f172a;
+    background-color: var(--trigo-light-gray);
+    color: var(--trigo-dark-gray);
     margin: 0;
+    letter-spacing: 0;
     -webkit-font-smoothing: antialiased;
   }
 }
@@ -23,6 +32,22 @@
 .font-mono-tabular {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+.trigo-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.trigo-gradient-brand {
+  background: linear-gradient(90deg, #004983 0%, #a8c855 100%);
+}
+
+.trigo-gradient-navy-blue {
+  background: linear-gradient(90deg, #171a45 0%, #004983 100%);
+}
+
+.trigo-gradient-navy-blue:hover {
+  background: linear-gradient(90deg, #004983 0%, #004983 100%);
 }
 
 /* Physical A5 STOP Label Card (exact print geometry preserved) */
